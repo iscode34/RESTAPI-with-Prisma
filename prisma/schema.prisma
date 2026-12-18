@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // Local SQLite keeps the assignment runnable with no database server.
+  // Change provider/url to mysql or postgresql if your lecturer requires it.
+  url      = "file:./dev.db"
+}
+
+model Book {
+  id        Int      @id @default(autoincrement())
+  isbn      String   @unique
+  title     String
+  author    String
+  stock     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  loans     Loan[]
+
+  @@index([title])
+  @@index([author])
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  loans     Loan[]
+
+  @@index([name])
+}
+
+model Loan {
+  id         Int       @id @default(autoincrement())
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  bookId     Int
+  member     Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  memberId   Int
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([memberId])
+  @@index([bookId])
+  @@index([returnedAt])
+}

@@ -1,0 +1,326 @@
+{
+  "info": {
+    "_postman_id": "8f7c2f0e-7d2a-4f9e-9d0e-2f0c4b6a9c11",
+    "name": "NusaPerpus API - Express + Prisma",
+    "description": "Assignment collection for the NusaPerpus REST API. Covers GET, POST, and PUT for Books, Members, and Loans, plus DELETE cleanup and error examples. Import the collection, keep baseUrl pointed at your local server, and run requests top to bottom.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bookId", "value": "1" },
+    { "key": "memberId", "value": "1" },
+    { "key": "loanId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Returns 200 when the API process is running."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "GET /books (list, search, pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books?page=1&limit=10",
+            "description": "Optional query: q (searches title, author, and ISBN), page, limit (1-100)."
+          }
+        },
+        {
+          "name": "GET /books/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "Returns one book or 404 BOOK_NOT_FOUND."
+          }
+        },
+        {
+          "name": "POST /books",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9786020000099\",\n  \"title\": \"Clean Architecture untuk Pemula\",\n  \"author\": \"Nusa Putra\",\n  \"stock\": 3\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/books",
+            "description": "Creates a book with 201. Duplicate ISBN returns 409 UNIQUE_CONSTRAINT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 201 && body.data) {",
+                  "  pm.collectionVariables.set('bookId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /books/:id",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Clean Architecture untuk Pemula (Edisi 2)\",\n  \"stock\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "Partial update with 200. Any field from POST may be sent; at least one field is required."
+          }
+        },
+        {
+          "name": "GET /books?q=prisma",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books?q=prisma",
+            "description": "Searches title, author, and ISBN."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Members",
+      "item": [
+        {
+          "name": "GET /members (list, search, pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members?page=1&limit=10",
+            "description": "Optional query: q (searches name and email), page, limit (1-100)."
+          }
+        },
+        {
+          "name": "GET /members/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "description": "Returns one member or 404 MEMBER_NOT_FOUND."
+          }
+        },
+        {
+          "name": "POST /members",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisyah Putri\",\n  \"email\": \"aisyah@example.com\",\n  \"phone\": \"081233334444\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/members",
+            "description": "Creates a member with 201. Duplicate email returns 409 UNIQUE_CONSTRAINT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 201 && body.data) {",
+                  "  pm.collectionVariables.set('memberId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /members/:id",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisyah Putri (Updated)\",\n  \"phone\": \"081299998888\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "description": "Partial update with 200. At least one field is required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "GET /loans (all, active, or returned)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans?page=1&limit=10&status=all",
+            "description": "Each loan includes its book and member. status can be all, active, or returned."
+          }
+        },
+        {
+          "name": "POST /loans (borrow a book)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": {{bookId}},\n  \"memberId\": {{memberId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/loans",
+            "description": "Creates a loan with 201. dueAt is optional (default: now + 14 days). Stock is decremented conditionally inside a transaction; stock 0 returns 409 BOOK_OUT_OF_STOCK."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (pm.response.code === 201 && body.data) {",
+                  "  pm.collectionVariables.set('loanId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /loans/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans/{{loanId}}",
+            "description": "Returns one loan with its book and member, or 404 LOAN_NOT_FOUND."
+          }
+        },
+        {
+          "name": "PUT /loans/:id (return a book)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"returnedAt\": \"{{$isoTimestamp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/loans/{{loanId}}",
+            "description": "Marks the loan returned and increments stock in the same transaction. dueAt can also be updated. Returning an already-returned loan returns 400 LOAN_ALREADY_RETURNED."
+          }
+        },
+        {
+          "name": "GET /loans?status=active",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans?status=active&page=1&limit=10",
+            "description": "Filters active loans (returnedAt is null)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup (uses IDs captured by POST requests)",
+      "item": [
+        {
+          "name": "DELETE /loans/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/loans/{{loanId}}",
+            "description": "Deletes a loan. For an active loan, stock is restored first, so this also cancels a borrow."
+          }
+        },
+        {
+          "name": "DELETE /members/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "description": "Members with loan history cannot be deleted (409 RELATION_CONSTRAINT)."
+          }
+        },
+        {
+          "name": "DELETE /books/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "Books with loan history cannot be deleted (409 RELATION_CONSTRAINT)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error examples",
+      "item": [
+        {
+          "name": "GET missing book (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/999999",
+            "description": "Returns 404 BOOK_NOT_FOUND."
+          }
+        },
+        {
+          "name": "POST duplicate ISBN (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"9789793062792\",\n  \"title\": \"Duplicate ISBN\",\n  \"author\": \"Test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/books",
+            "description": "If the POST /books request above ran, this ISBN already exists and returns 409 UNIQUE_CONSTRAINT."
+          }
+        },
+        {
+          "name": "POST invalid book (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isbn\": \"123\",\n  \"title\": \"\",\n  \"author\": \"Test\",\n  \"stock\": -5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/books",
+            "description": "Returns 400 VALIDATION_ERROR with field-level details."
+          }
+        },
+        {
+          "name": "GET unknown route (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/not-a-real-route",
+            "description": "Returns 404 ROUTE_NOT_FOUND in the same error envelope."
+          }
+        }
+      ]
+    }
+  ]
+}
